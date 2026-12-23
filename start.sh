@@ -4,7 +4,7 @@ set -eu
 mkdir -p /var/run/tailscale
 
 tailscaled 
-#–tun=userspace-networking 
+–tun=userspace-networking 
 –state=mem: 
 –socket=/var/run/tailscale/tailscaled.sock 
 –socks5-server=127.0.0.1:1055 &

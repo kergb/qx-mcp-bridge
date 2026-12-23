@@ -3,11 +3,7 @@ set -eu
 
 mkdir -p /var/run/tailscale
 
-tailscaled 
-–tun=userspace-networking 
-–state=mem: 
-–socket=/var/run/tailscale/tailscaled.sock 
-–socks5-server=127.0.0.1:1055 &
+tailscaled –tun=userspace-networking –state=mem: –socket=/var/run/tailscale/tailscaled.sock –socks5-server=127.0.0.1:1055 &
 
 (
 until tailscale –socket=/var/run/tailscale/tailscaled.sock status >/dev/null 2>&1; do

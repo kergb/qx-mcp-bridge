@@ -11,25 +11,27 @@ tailscaled \
   --socket=/var/run/tailscale/tailscaled.sock \
   --socks5-server=127.0.0.1:1055 &
 
-echo "Waiting for Tailscale daemon..."
+echo "Waiting for Tailscale socket..."
 
-until tailscale --socket=/var/run/tailscale/tailscaled.sock status >/dev/null 2>&1; do
+until [ -S /var/run/tailscale/tailscaled.sock ]; do
   sleep 1
 done
+
+sleep 2
 
 if [ -z "${TAILSCALE_AUTHKEY:-}" ]; then
   echo "ERROR: TAILSCALE_AUTHKEY is empty"
   exit 1
 fi
 
-echo "Logging into Tailscale..."
+echo "Starting Tailscale login in background..."
 
-tailscale --socket=/var/run/tailscale/tailscaled.sock up \
-  --auth-key="${TAILSCALE_AUTHKEY}" \
-  --hostname=qx-mcp-bridge
-
-echo "Tailscale status:"
-tailscale --socket=/var/run/tailscale/tailscaled.sock status
+(
+  tailscale --socket=/var/run/tailscale/tailscaled.sock up \
+    --auth-key="${TAILSCALE_AUTHKEY}" \
+    --hostname=qx-mcp-bridge \
+    || echo "WARNING: Tailscale login failed"
+) &
 
 echo "Starting QX MCP bridge..."
 
